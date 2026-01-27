@@ -1,4 +1,4 @@
-
+<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -81,6 +81,13 @@
             position: relative;
             transition: all 0.2s;
             box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .bingo-cell img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
         }
 
         .token {
@@ -195,7 +202,7 @@
             colors: [
                 { id: 'blue', term: 'blue', type: 'color', value: '#3b82f6' },
                 { id: 'red', term: 'red', type: 'color', value: '#ef4444' },
-                { id: 'yellow', term: 'yellow', type: 'color', value: '#facc15' }, // Jaune plus vif et distinct de l'orange
+                { id: 'yellow', term: 'yellow', type: 'color', value: '#facc15' },
                 { id: 'black', term: 'black', type: 'color', value: '#000000' },
                 { id: 'brown', term: 'brown', type: 'color', value: '#78350f' },
                 { id: 'white', term: 'white', type: 'color', value: '#ffffff' },
@@ -206,17 +213,17 @@
                 { id: 'pink', term: 'pink', type: 'color', value: '#ec4899' }
             ],
             body: [
-                { id: 'nose', term: 'nose', type: 'body', emoji: '👃' },
-                { id: 'shoulders', term: 'shoulders', type: 'body', isSVG: true, svgType: 'shoulders' },
-                { id: 'hair', term: 'hair', type: 'body', emoji: '💇' },
-                { id: 'knees', term: 'knees', type: 'body', isSVG: true, svgType: 'knees' },
-                { id: 'ears', term: 'ears', type: 'body', emoji: '👂' },
-                { id: 'eyes', term: 'eyes', type: 'body', emoji: '👀' },
-                { id: 'mouth', term: 'mouth', type: 'body', emoji: '👄' },
-                { id: 'toes', term: 'toes', type: 'body', emoji: '👣' },
-                { id: 'teeth', term: 'teeth', type: 'body', emoji: '🦷' },
-                { id: 'big', term: 'big', type: 'body', emoji: '🐘' },
-                { id: 'small', term: 'small', type: 'body', emoji: '🐭' }
+                { id: 'nose', term: 'nose', type: 'image', src: 'NOSE.png' },
+                { id: 'shoulders', term: 'shoulders', type: 'image', src: 'SHOULDERS.png' },
+                { id: 'hair', term: 'hair', type: 'image', src: 'HAIR.png' },
+                { id: 'knees', term: 'knees', type: 'image', src: 'KNEES.png' },
+                { id: 'ears', term: 'ears', type: 'image', src: 'EAR.png' },
+                { id: 'eyes', term: 'eyes', type: 'image', src: 'EYE.png' },
+                { id: 'mouth', term: 'mouth', type: 'image', src: 'MOUTH.png' },
+                { id: 'teeth', term: 'teeth', type: 'emoji', value: '🦷' },
+                { id: 'head', term: 'head', type: 'image', src: 'HEAD.png' },
+                { id: 'big', term: 'big', type: 'image', src: 'BIG (2).png' },
+                { id: 'small', term: 'small', type: 'image', src: 'SMALL.png' }
             ]
         };
 
@@ -307,41 +314,17 @@
                     circle.style.backgroundColor = item.value;
                     circle.className = 'w-2/3 h-2/3 rounded-full border-2 border-white shadow-sm';
                     cell.appendChild(circle);
-                } else if (item.isSVG) {
-                    const iconSize = "w-full h-full p-2";
-                    if (item.svgType === 'shoulders') {
-                        cell.innerHTML = `
-                            <div class="relative ${iconSize} flex items-center justify-center">
-                                <span class="text-3xl sm:text-4xl">🤷</span>
-                                <svg class="absolute inset-0" viewBox="0 0 100 100">
-                                    <defs>
-                                        <marker id="arrowhead-s" markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto">
-                                            <polygon points="0 0, 6 3, 0 6" fill="red" />
-                                        </marker>
-                                    </defs>
-                                    <line x1="15" y1="15" x2="30" y2="35" stroke="red" stroke-width="4" marker-end="url(#arrowhead-s)" />
-                                    <line x1="85" y1="15" x2="70" y2="35" stroke="red" stroke-width="4" marker-end="url(#arrowhead-s)" />
-                                </svg>
-                            </div>`;
-                    } else if (item.svgType === 'knees') {
-                        cell.innerHTML = `
-                            <div class="relative ${iconSize} flex items-center justify-center">
-                                <span class="text-3xl sm:text-4xl">🦵</span>
-                                <svg class="absolute inset-0" viewBox="0 0 100 100">
-                                    <defs>
-                                        <marker id="arrowhead-k" markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto">
-                                            <polygon points="0 0, 6 3, 0 6" fill="red" />
-                                        </marker>
-                                    </defs>
-                                    <line x1="80" y1="20" x2="55" y2="45" stroke="red" stroke-width="4" marker-end="url(#arrowhead-k)" />
-                                </svg>
-                            </div>`;
-                    }
-                } else {
-                    cell.innerHTML = `<div class="flex flex-col items-center">
-                        <span class="text-3xl sm:text-4xl">${item.emoji}</span>
-                        ${(item.id === 'big' || item.id === 'small') ? `<span class="text-[8px] font-bold uppercase text-gray-300 leading-none">${item.id}</span>` : ''}
-                    </div>`;
+                } else if (item.type === 'image') {
+                    const img = document.createElement('img');
+                    img.src = item.src;
+                    img.alt = item.term;
+                    // Fallback simple si l'image est manquante
+                    img.onerror = () => {
+                        cell.innerHTML = `<span class="text-xs text-gray-400">${item.term}</span>`;
+                    };
+                    cell.appendChild(img);
+                } else if (item.type === 'emoji') {
+                    cell.innerHTML = `<span class="text-3xl sm:text-4xl">${item.value}</span>`;
                 }
                 grid.appendChild(cell);
             });
@@ -349,7 +332,7 @@
 
         function nextWord() {
             if (currentPool.length === 0) {
-                document.getElementById('status-msg').innerText = "Plus de mots !";
+                document.getElementById('status-msg').innerText = "No more words!";
                 document.getElementById('next-btn').disabled = true;
                 return;
             }
@@ -359,7 +342,7 @@
             
             playCurrentWord();
             const status = document.getElementById('status-msg');
-            status.innerText = "Écoute bien le mot...";
+            status.innerText = "Listen carefully...";
             status.classList.remove('warning-shake', 'text-red-500');
             status.classList.add('text-blue-700');
         }
@@ -387,7 +370,7 @@
 
             if (isOnCard && !isFound) {
                 const status = document.getElementById('status-msg');
-                status.innerText = "C'est sur ton carton !";
+                status.innerText = "It's on your card!";
                 status.classList.add('warning-shake', 'text-red-500');
                 playCurrentWord();
                 setTimeout(() => status.classList.remove('warning-shake'), 500);
@@ -409,7 +392,7 @@
                 
                 if (foundItems.size === 8) endGame();
                 else {
-                    document.getElementById('status-msg').innerText = "Bravo ! Suivant...";
+                    document.getElementById('status-msg').innerText = "Great! Next...";
                     setTimeout(nextWord, 1000);
                 }
             } else {
